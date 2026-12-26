@@ -3,7 +3,7 @@
 # 💳 CRYPTOFOLIO
 ### Decentralized Crypto Portfolio Tracker & Financial Analytics Engine
 
-[![Live Demo](https://img.shields.io/badge/Demo-cryptofolio--dun.vercel.app-00FFCC?style=for-the-badge&logo=vercel)](https://cryptofolio-dun.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Demo-crypto.doniyorweb.uz-00FFCC?style=for-the-badge&logo=vercel)](https://crypto.doniyorweb.uz/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Redux Toolkit](https://img.shields.io/badge/Redux-Toolkit-764ABC?style=for-the-badge&logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
@@ -12,7 +12,7 @@
 
 **CRYPTOFOLIO** is a high-performance cryptocurrency market tracker, asset analytics dashboard, and portfolio management platform powered by CoinGecko API data feeds.
 
-🌐 **Live Application:** [cryptofolio-dun.vercel.app](https://cryptofolio-dun.vercel.app/)
+🌐 **Live Application:** [crypto.doniyorweb.uz](https://crypto.doniyorweb.uz/)
 
 </div>
 
