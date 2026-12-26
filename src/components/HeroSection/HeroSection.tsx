@@ -1,8 +1,15 @@
-import { Carousel } from "flowbite-react";
-import { CarouselTheme } from "../../Custom/Themes";
 import { useEffect, useState } from "react";
 import { coinService } from "../../services/coinService";
 import { Link } from "react-router-dom";
+
+// Small coins need significant digits; larger ones read as ordinary prices.
+function formatUsd(price: number) {
+  return price.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    ...(price < 1 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 2 }),
+  });
+}
 
 export default function HeroSection() {
   const [trending, setTrending] = useState<any[]>([]);
@@ -19,96 +26,53 @@ export default function HeroSection() {
     fetchTrending();
   }, []);
 
-  const chunkedTrending = [];
-  for (let i = 0; i < trending.length; i += 4) {
-    chunkedTrending.push(trending.slice(i, i + 4));
-  }
-
   return (
-    <section className="relative h-[550px] flex flex-col items-center justify-center overflow-hidden">
-      {/* Background with glow effects */}
-      <div className="absolute inset-0 bg-[#0b0d11]">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-cyan-500/10 blur-[120px] rounded-full"></div>
-        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-blue-600/5 blur-[100px] rounded-full"></div>
-      </div>
+    <section className="border-b border-white/10 bg-[#0b0d11]">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-16 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+        <div>
+          <h1 className="text-4xl md:text-6xl font-black tracking-tighter leading-[1.02] text-white">
+            Prices for the coins <span className="premium-gradient-text">you watch</span>
+          </h1>
+          <p className="mt-5 max-w-md text-lg text-gray-400">
+            Search the market, open a coin to see its chart, and keep the ones you follow in your watch list.
+          </p>
+        </div>
 
-      <div className="relative z-10 text-center mb-12 px-4">
-        <h1 className="text-6xl md:text-7xl font-black tracking-tighter mb-4">
-          <span className="text-white">CRYPTO</span>
-          <span className="premium-gradient-text uppercase">folio</span>
-        </h1>
-        <p className="text-gray-400 font-medium text-lg md:text-xl max-w-2xl mx-auto">
-          Track the pulse of the market. Get real-time insights on trending
-          assets and your personalized portfolio.
-        </p>
-      </div>
-
-      <div className="relative z-10 w-full max-w-7xl px-4">
-        {trending.length > 0 ? (
-          <Carousel theme={CarouselTheme} slideInterval={3000} className="h-64">
-            {chunkedTrending.map((group, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-around h-full py-4"
-              >
-                {group.map((item) => {
-                  const coin = item.item;
+        <div>
+          <h2 className="mb-3 text-sm font-bold text-gray-400">
+            Trending on CoinGecko, prices in USD
+          </h2>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
+            {trending.length === 0
+              ? Array.from({ length: 8 }, (_, i) => (
+                  <li key={i} className="h-[68px] animate-pulse bg-[#12151b]" />
+                ))
+              : trending.slice(0, 8).map(({ item: coin }) => {
+                  const change = coin.data.price_change_percentage_24h?.usd;
                   return (
-                    <Link
-                      to={`/${coin.id}`}
-                      key={coin.id}
-                      className="group flex flex-col items-center p-6 glass-card hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2 w-64"
-                    >
-                      <div className="relative">
-                        <div className="absolute inset-0 bg-cyan-400 blur-md opacity-0 group-hover:opacity-20 transition-opacity"></div>
-                        <img
-                          src={coin.large}
-                          alt={`${coin.name} logo`}
-                          className="w-20 h-20 mb-4 object-contain relative"
-                        />
-                      </div>
-
-                      <div className="flex flex-col items-center">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-lg font-bold text-white uppercase">
-                            {coin.symbol}
-                          </span>
-                          <span
-                            className={`text-sm font-bold ${
-                              coin.data.price_change_percentage_24h?.usd > 0
-                                ? "text-emerald-400"
-                                : "text-rose-400"
-                            }`}
-                          >
-                            {coin.data.price_change_percentage_24h?.usd > 0
-                              ? "+"
-                              : ""}
-                            {coin.data.price_change_percentage_24h?.usd?.toFixed(
-                              2
-                            )}
-                            %
-                          </span>
-                        </div>
-                        <span className="text-cyan-400 font-bold text-xl">
-                          {coin.data.price}
+                    <li key={coin.id} className="bg-[#12151b]">
+                      <Link
+                        to={`/${coin.id}`}
+                        className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/5"
+                      >
+                        <img src={coin.large} alt="" className="h-11 w-11 rounded-full object-cover" />
+                        <span className="min-w-0">
+                          <span className="block font-bold text-white uppercase truncate">{coin.symbol}</span>
+                          <span className="block text-sm text-gray-500 truncate">{coin.name}</span>
                         </span>
-                      </div>
-                    </Link>
+                        <span className="ml-auto text-right tabular-nums">
+                          <span className="block font-bold text-white">{formatUsd(coin.data.price)}</span>
+                          <span className={`block text-sm font-bold ${change > 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                            {change > 0 ? "+" : ""}
+                            {change?.toFixed(2)}%
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
                   );
                 })}
-              </div>
-            ))}
-          </Carousel>
-        ) : (
-          <div className="flex justify-center items-center h-32">
-            <div className="animate-pulse flex space-x-4">
-              <div className="rounded-full bg-white/5 h-12 w-12"></div>
-              <div className="flex-1 space-y-6 py-1">
-                <div className="h-2 bg-white/5 rounded"></div>
-              </div>
-            </div>
-          </div>
-        )}
+          </ul>
+        </div>
       </div>
     </section>
   );

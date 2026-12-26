@@ -17,16 +17,16 @@ export default function Header({ setIsOpen }: DrawerProps) {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#0b0d11]/80 backdrop-blur-md border-b border-white/10">
-      <div className="max-w-7xl mx-auto flex justify-between items-center py-4 px-6 md:px-12">
+      <div className="max-w-7xl mx-auto flex justify-between items-center gap-3 py-4 px-4 md:px-12">
         <Link
           to="/"
-          className="text-2xl font-black tracking-tighter hover:opacity-80 transition-opacity"
+          className="text-xl sm:text-2xl font-black tracking-tighter hover:opacity-80 transition-opacity"
         >
           <span className="text-white">CRYPTO</span>
           <span className="premium-gradient-text uppercase">folio</span>
         </Link>
 
-        <nav className="flex items-center gap-6">
+        <nav className="flex items-center gap-3 sm:gap-6 whitespace-nowrap">
           <Dropdown
             label={
               <span className="text-white font-bold text-sm tracking-wider">
