@@ -187,13 +187,16 @@ export default function TableSection({
 
                       <span
                         className={`font-bold px-2 py-1 rounded-md ${
-                          crypto.price_change_percentage_24h >= 0
+                          crypto.price_change_percentage_24h == null
+                            ? "text-gray-500"
+                            : crypto.price_change_percentage_24h >= 0
                             ? "text-emerald-400 bg-emerald-400 bg-opacity-10"
                             : "text-rose-400 bg-rose-400 bg-opacity-10"
                         }`}
                       >
-                        {crypto.price_change_percentage_24h > 0 ? "+" : ""}
-                        {crypto.price_change_percentage_24h.toFixed(2)}%
+                        {crypto.price_change_percentage_24h == null
+                          ? "—"
+                          : `${crypto.price_change_percentage_24h > 0 ? "+" : ""}${crypto.price_change_percentage_24h.toFixed(2)}%`}
                       </span>
                     </div>
                   </Table.Cell>
