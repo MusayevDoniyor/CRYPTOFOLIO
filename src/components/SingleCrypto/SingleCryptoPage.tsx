@@ -40,13 +40,13 @@ interface CryptosInfo extends Cryptos {
     price_change_percentage_1y: number;
     market_cap_change_percentage_24h: number;
   };
-  community_data: {
+  community_data?: {
     twitter_followers: number;
     reddit_subscribers: number;
     facebook_likes: number;
     telegram_channel_user_count: number;
   };
-  developer_data: {
+  developer_data?: {
     forks: number;
     stars: number;
     subscribers: number;
@@ -66,6 +66,16 @@ interface CryptosInfo extends Cryptos {
     trade_url: string;
   }>;
 }
+
+const formatPercent = (value: number | null | undefined, digits = 2) =>
+  value == null ? "—" : `${value.toFixed(digits)}%`;
+
+const changeColor = (value: number | null | undefined) =>
+  value == null
+    ? "text-gray-500"
+    : value >= 0
+    ? "text-emerald-400"
+    : "text-rose-400";
 
 const SingleCryptoPage = ({ setIsOpen, isOpen }: DrawerProps) => {
   const [selectedTime, setSelectedTime] = useState("24H");
@@ -126,12 +136,12 @@ const SingleCryptoPage = ({ setIsOpen, isOpen }: DrawerProps) => {
   const descriptionText =
     typeof cryptoData.description === "string"
       ? cryptoData.description
-      : cryptoData.description.en || "";
+      : cryptoData.description?.en || "";
 
   const curr = currency.toLowerCase();
   const market = cryptoData.market_data;
-  const community = cryptoData.community_data;
-  const developer = cryptoData.developer_data;
+  const community = cryptoData.community_data ?? ({} as Partial<NonNullable<CryptosInfo["community_data"]>>);
+  const developer = cryptoData.developer_data ?? ({} as Partial<NonNullable<CryptosInfo["developer_data"]>>);
 
   return (
     <>
@@ -181,14 +191,12 @@ const SingleCryptoPage = ({ setIsOpen, isOpen }: DrawerProps) => {
                     {formatCurrency(market.current_price[curr], currency)}
                   </span>
                   <span
-                    className={`text-sm font-bold ${
-                      market.price_change_percentage_24h >= 0
-                        ? "text-emerald-400"
-                        : "text-rose-400"
-                    }`}
+                    className={`text-sm font-bold ${changeColor(
+                      market.price_change_percentage_24h
+                    )}`}
                   >
-                    {market.price_change_percentage_24h >= 0 ? "+" : ""}
-                    {market.price_change_percentage_24h?.toFixed(2)}%
+                    {(market.price_change_percentage_24h ?? -1) >= 0 ? "+" : ""}
+                    {formatPercent(market.price_change_percentage_24h)}
                   </span>
                 </div>
               </div>
@@ -267,53 +275,28 @@ const SingleCryptoPage = ({ setIsOpen, isOpen }: DrawerProps) => {
                   {[
                     {
                       label: "24h Change",
-                      value: `${market.price_change_percentage_24h?.toFixed(
-                        2
-                      )}%`,
-                      color:
-                        market.price_change_percentage_24h >= 0
-                          ? "text-emerald-400"
-                          : "text-rose-400",
+                      value: formatPercent(market.price_change_percentage_24h),
+                      color: changeColor(market.price_change_percentage_24h),
                     },
                     {
                       label: "7d Change",
-                      value: `${market.price_change_percentage_7d?.toFixed(
-                        2
-                      )}%`,
-                      color:
-                        market.price_change_percentage_7d >= 0
-                          ? "text-emerald-400"
-                          : "text-rose-400",
+                      value: formatPercent(market.price_change_percentage_7d),
+                      color: changeColor(market.price_change_percentage_7d),
                     },
                     {
                       label: "14d Change",
-                      value: `${market.price_change_percentage_14d?.toFixed(
-                        2
-                      )}%`,
-                      color:
-                        market.price_change_percentage_14d >= 0
-                          ? "text-emerald-400"
-                          : "text-rose-400",
+                      value: formatPercent(market.price_change_percentage_14d),
+                      color: changeColor(market.price_change_percentage_14d),
                     },
                     {
                       label: "200d Change",
-                      value: `${market.price_change_percentage_200d?.toFixed(
-                        2
-                      )}%`,
-                      color:
-                        market.price_change_percentage_200d >= 0
-                          ? "text-emerald-400"
-                          : "text-rose-400",
+                      value: formatPercent(market.price_change_percentage_200d),
+                      color: changeColor(market.price_change_percentage_200d),
                     },
                     {
                       label: "1y Change",
-                      value: `${market.price_change_percentage_1y?.toFixed(
-                        2
-                      )}%`,
-                      color:
-                        market.price_change_percentage_1y >= 0
-                          ? "text-emerald-400"
-                          : "text-rose-400",
+                      value: formatPercent(market.price_change_percentage_1y),
+                      color: changeColor(market.price_change_percentage_1y),
                     },
                   ].map((stat, i) => (
                     <div
@@ -414,7 +397,7 @@ const SingleCryptoPage = ({ setIsOpen, isOpen }: DrawerProps) => {
                           {formatCurrency(ticker.last, "USD")}
                         </td>
                         <td className="py-4 pr-4 text-gray-400 text-sm">
-                          {ticker.bid_ask_spread_percentage?.toFixed(3)}%
+                          {formatPercent(ticker.bid_ask_spread_percentage, 3)}
                         </td>
                         <td className="py-4">
                           <span
@@ -455,7 +438,10 @@ const SingleCryptoPage = ({ setIsOpen, isOpen }: DrawerProps) => {
                     },
                     {
                       label: "Sentiment Index",
-                      value: `${cryptoData.sentiment_votes_up_percentage}% Up`,
+                      value:
+                        cryptoData.sentiment_votes_up_percentage == null
+                          ? "—"
+                          : `${cryptoData.sentiment_votes_up_percentage}% Up`,
                       color: "text-emerald-400",
                     },
                   ].map((stat: any, i) => (
@@ -477,7 +463,7 @@ const SingleCryptoPage = ({ setIsOpen, isOpen }: DrawerProps) => {
                     <div
                       className="bg-emerald-400 h-full transition-all duration-1000"
                       style={{
-                        width: `${cryptoData.sentiment_votes_up_percentage}%`,
+                        width: `${cryptoData.sentiment_votes_up_percentage ?? 0}%`,
                       }}
                     />
                   </div>

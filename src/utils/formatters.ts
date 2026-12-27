@@ -1,4 +1,6 @@
-export const formatCurrency = (value: number, currency: string) => {
+export const formatCurrency = (value: number | null | undefined, currency: string) => {
+  if (value == null) return "—";
+
   const localeMap: { [key: string]: string } = {
     USD: "en-US",
     AED: "ar-AE",
@@ -19,7 +21,8 @@ export const formatCurrency = (value: number, currency: string) => {
   }).format(value);
 };
 
-export const formatNumber = (value: number) => {
+export const formatNumber = (value: number | null | undefined) => {
+  if (value == null) return "—";
   return new Intl.NumberFormat("en-US", {
     notation: "compact",
     compactDisplay: "short",
